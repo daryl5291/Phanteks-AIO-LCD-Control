@@ -235,22 +235,43 @@ function buildImagePacket(reportLength, { image, page, slot = BG_SLOT }) {
   return buf;
 }
 
+/** Vendor UI range: NexLinq's UI offers 10-100. */
+const BRIGHTNESS_MIN = 10;
+const BRIGHTNESS_MAX = 100;
+
+/** Bring a stored or requested brightness into the vendor's range. */
+function clampBrightness(value) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return BRIGHTNESS_MAX;
+  return Math.min(BRIGHTNESS_MAX, Math.max(BRIGHTNESS_MIN, Math.round(n)));
+}
+
+/** Flags bit 2. SET means the screen is OFF - see buildConfigPacket. */
+const FLAG_SCREEN_OFF = 1 << 2;
+
 /**
  * Build the display-config report (LcdDetail, cmd 42).
  *
  *   [9..10]  payload length (always 9)
  *   [11]     display mode
- *   [12]     brightness (0-255)
+ *   [12]     brightness (vendor UI range 10-100)
  *   [13]     direction (rotation)
  *   [14]     background mode - 0 selects the image layer
- *   [15]     flags: bit0 = fahrenheit, bit1 = flipLayout, bit2 = power
+ *   [15]     flags: bit0 = fahrenheit, bit1 = flipLayout, bit2 = screen OFF
  *   [16..19] background color, A R G B
+ *
+ * Bit 2 reads the opposite way round to what its vendor name ("power")
+ * suggests. NexLinq 1.5.1.2 copies PhLcd.power straight into it
+ * (Lcd6hdMaster.SetLcdConfig), and its UI stores power=0 for the ON radio
+ * button and power=1 for OFF (lcd6hd.js). Treating 1 as "on" blanked the panel
+ * on every open and refresh (seen on firmware 1.0.0.13). Callers therefore
+ * say screenOn, and the inversion happens only here.
  */
 function buildConfigPacket(
   reportLength,
   {
     mode = 0,
-    power = 1,
+    screenOn = true,
     brightness = 100,
     direction = 0,
     flipLayout = 0,
@@ -262,7 +283,7 @@ function buildConfigPacket(
   if (brightness < 0 || brightness > 255) {
     throw new Error(`Brightness ${brightness} is outside 0-255.`);
   }
-  const flags = (celsius ? 0 : 1) | (flipLayout << 1) | (power << 2);
+  const flags = (celsius ? 0 : 1) | (flipLayout << 1) | (screenOn ? 0 : FLAG_SCREEN_OFF);
 
   const buf = Buffer.alloc(reportLength);
   buf[0] = HID_REPORT_ID;
@@ -462,6 +483,10 @@ module.exports = {
   imagePageCount,
   buildImagePacket,
   buildConfigPacket,
+  BRIGHTNESS_MIN,
+  BRIGHTNESS_MAX,
+  clampBrightness,
+  FLAG_SCREEN_OFF,
   buildLayoutPacket,
   parseHidAckPage,
   VIDEO_PACKET_SIZE,

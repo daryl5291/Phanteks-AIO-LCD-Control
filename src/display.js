@@ -49,7 +49,10 @@ class LcdDisplay {
   constructor(options = {}) {
     this.device = new LcdDevice(options);
     this.quality = options.quality || DEFAULT_QUALITY;
-    this.brightness = options.brightness ?? 100;
+    this.brightness = P.clampBrightness(options.brightness ?? 100);
+    /** Remembered so a brightness or flip change cannot wake a resting panel. */
+    this.screenOn = true;
+    this.log = options.log || (() => {});
     this.flipped = options.flipped ?? false;
     this.layoutSettleMs = options.layoutSettleMs ?? 0;
     this._configured = false;
@@ -87,15 +90,24 @@ class LcdDisplay {
   }
 
   /** Push display config. Call again when brightness or orientation changes. */
-  async configure({ brightness = this.brightness, power = 1, flipped = this.flipped } = {}) {
-    this.brightness = brightness;
+  async configure({
+    brightness = this.brightness,
+    screenOn = this.screenOn,
+    flipped = this.flipped,
+  } = {}) {
+    this.brightness = P.clampBrightness(brightness);
+    this.screenOn = screenOn;
     this.flipped = flipped;
-    await this.device.setConfig({
-      power,
-      brightness,
+    const ack = await this.device.setConfig({
+      screenOn,
+      brightness: this.brightness,
       bgMode: 0,
       direction: this.direction,
     });
+    this.log(
+      `config: screen=${screenOn ? 'on' : 'off'} brightness=${this.brightness} ` +
+        `direction=${this.direction} ack=${ack ? 'yes' : 'NO REPLY'}`
+    );
     this._configured = true;
     // A direction change alters the region, so the layout must be re-selected.
     this._layoutSelected = false;

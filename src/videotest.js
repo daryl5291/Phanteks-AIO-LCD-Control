@@ -43,7 +43,7 @@ async function main() {
 
   try {
     console.log('\nConfiguring display...');
-    await device.setConfig({ power: 1, brightness: 100, bgMode: 0, direction: DIRECTION });
+    await device.setConfig({ screenOn: true, brightness: 100, bgMode: 0, direction: DIRECTION });
 
     console.log('Declaring a full-screen media widget (layout 1, widget 3, mode 1)...');
     await device.setMediaWidget({ layoutIndex: P.LAYOUT_FULLSCREEN, index: 0, count: 1, mode: 1 });

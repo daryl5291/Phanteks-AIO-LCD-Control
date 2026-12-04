@@ -30,7 +30,7 @@ function solid([r, g, b]) {
 
   const d = new LcdDisplay();
   d.open();
-  await d.configure({ brightness: 100, power: 1 });
+  await d.configure({ brightness: 100, screenOn: true });
 
   console.log('dark background, then the text goes on ONCE and is left alone.');
   await d.show(solid([10, 20, 60]));

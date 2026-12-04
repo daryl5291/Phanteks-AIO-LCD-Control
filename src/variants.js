@@ -74,7 +74,7 @@ async function main() {
   console.log('corner square - and note WHICH corner the white square is in.\n');
 
   try {
-    await device.setConfig({ power: 1, brightness: 100, bgMode: 0, direction: 0 });
+    await device.setConfig({ screenOn: true, brightness: 100, bgMode: 0, direction: 0 });
 
     for (const [i, variant] of VARIANTS.entries()) {
       const image = images.get(variant.color);

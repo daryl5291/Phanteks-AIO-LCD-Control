@@ -35,6 +35,13 @@ open whether or not you are using it.
 WinUSB binding comes from the device's own `USB\MS_COMP_WINUSB` compatible ID,
 so no driver package is needed.
 
+## Screen flag and brightness
+
+In the config packet (command 42), flags bit 2 means screen **off**: NexLinq
+1.5.1.2 sends 0 for ON and 1 for OFF. Brightness follows its 10-100 range.
+Earlier builds had the bit inverted, which blanked the panel (seen on
+firmware V1.0.0.13).
+
 ## Safety
 
 The panel accepts commands that can brick it. Four are refused outright by
@@ -73,7 +80,7 @@ elevated. It is entirely optional; every other readout works without it.
 | Script | What it does |
 |---|---|
 | `panel-check.js` | Confirm the panel is present and answering |
-| `panel-rest-test.js` | Which lever darkens the panel — power bit or brightness |
+| `panel-rest-test.js` | Whether the screen-off bit darkens the panel and clearing it restores it |
 | `panel-text-widget.js` | Whether the panel renders text itself |
 | `rgb-diff.js` | Watch which bytes another program changes. Read-only |
 | `rgb-modes.js` | Probe and walk the lighting modes the board accepts |

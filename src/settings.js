@@ -10,6 +10,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { clampBrightness } = require('./protocol');
 
 const DEFAULTS = {
   /**
@@ -236,6 +237,8 @@ class Settings {
     try {
       const raw = fs.readFileSync(this.file, 'utf8');
       this.values = merge(DEFAULTS, JSON.parse(raw));
+      // Earlier builds offered up to 255; the vendor range stops at 100.
+      this.values.brightness = clampBrightness(this.values.brightness);
     } catch {
       // Missing or unreadable - defaults are already in place.
       this.values = { ...DEFAULTS };

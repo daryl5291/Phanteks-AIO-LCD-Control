@@ -56,7 +56,7 @@ function frame(tint, step, total) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const config = (device) =>
-  device.setConfig({ power: 1, brightness: 100, bgMode: 0, direction: DIRECTION });
+  device.setConfig({ screenOn: true, brightness: 100, bgMode: 0, direction: DIRECTION });
 
 const STRATEGIES = [
   {

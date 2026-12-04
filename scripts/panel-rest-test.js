@@ -1,12 +1,8 @@
 "use strict";
 /**
- * Which lever actually darkens this panel?
+ * Does rest mode darken this panel?
  *
- * Rest mode assumes the config packet's power bit switches the backlight off.
- * That was never confirmed on hardware, and "the panel stays lit when the
- * monitors sleep" is exactly what an inert power bit looks like. This tries
- * both levers in one run so a single sitting settles it: the power bit first,
- * then brightness 0, which is the fallback if the bit does nothing.
+ * Sets the config packet's screen-off bit for 10s, then clears it.
  *
  * Only ever sends the ordinary config packet - the same one the brightness
  * slider uses.
@@ -21,28 +17,20 @@ const say = (m) => console.log(`  [+${String(Math.round((Date.now() - t0) / 1000
   const d = new LcdDisplay();
   d.open();
 
-  await d.configure({ brightness: 100, power: 1 });
+  await d.configure({ brightness: 100, screenOn: true });
   say("baseline: lit, brightness 100. Watch the panel.");
   await wait(4000);
 
-  say(">>> TEST A: power bit -> 0. Panel should go DARK for 10s.");
-  await d.configure({ power: 0 });
+  say(">>> screen-off bit set. Panel should go DARK for 10s.");
+  await d.configure({ screenOn: false });
   await wait(10000);
 
-  await d.configure({ power: 1 });
-  say("power bit -> 1. Panel should be lit again.");
+  await d.configure({ screenOn: true });
+  say("screen-off bit cleared. Panel should be lit again.");
   await wait(5000);
 
-  say(">>> TEST B: brightness -> 0. Panel should go DARK for 10s.");
-  await d.configure({ brightness: 0, power: 1 });
-  await wait(10000);
-
-  await d.configure({ brightness: 100, power: 1 });
-  say("brightness -> 100. Panel restored.");
-  await wait(2000);
-
   d.close();
-  console.log("\ndone - which test went dark, A, B, both or neither?");
+  console.log("\ndone - did the panel go dark and come back?");
   // Explicit, because close() fires usbInterface.release() without waiting
   // for its callback: libusb's event thread can outlive the script and keep
   // holding the panel. A script left running this way makes the app report

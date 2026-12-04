@@ -86,7 +86,7 @@ async function main() {
 
   try {
     console.log('Setting display config (power on, bgMode=image)...');
-    const cfgAck = await device.setConfig({ power: 1, brightness: 100, bgMode: 0, direction: 0 });
+    const cfgAck = await device.setConfig({ screenOn: true, brightness: 100, bgMode: 0, direction: 0 });
     console.log(cfgAck ? '  config acknowledged' : '  no config ack (continuing)');
 
     // Order matters: the panel only re-composites when it receives a layout,

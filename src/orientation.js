@@ -53,7 +53,7 @@ async function main() {
       );
       try {
         await device.setConfig({
-          power: 1,
+          screenOn: true,
           brightness: 100,
           bgMode: 0,
           direction: v.direction,

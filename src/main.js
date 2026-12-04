@@ -333,13 +333,16 @@ async function reopenDevice(reason, { reload = true } = {}) {
   }
 
   try {
-    const next = new LcdDisplay();
+    const next = new LcdDisplay({ log: logToFile });
     next.open();
     await next.configure({
       brightness: settings.values.brightness,
       flipped: settings.values.flipped,
     });
     display = next;
+    // Opening sends screen-on, so the panel is no longer resting.
+    asleep = false;
+    manualSleepAt = 0;
     deviceError = null;
     lastDeviceErrorLogged = null;
     announcedRetrying = false;
@@ -1082,7 +1085,7 @@ function broadcastStatus() {
 /**
  * Switch the panel off when nobody is there.
  *
- * The config packet carries a power bit, so this really does darken the
+ * The config packet carries a screen-off bit, so this really does darken the
  * backlight rather than painting black - and it stops us streaming frames at a
  * screen nobody is looking at, which is most of the day for a panel inside a
  * case.
@@ -1196,12 +1199,9 @@ async function sleepPanel(reason, { manual = false } = {}) {
   // from "rest mode fired and the panel ignored it".
   logToFile(`rest: panel off (${reason})`);
   try {
-    // Both levers in one packet. Confirmed on hardware to darken the panel -
-    // but as a pair, so which of the two does the work is still unknown. That
-    // matters for native video: if brightness alone is enough, a clip could
-    // sleep behind a dark backlight and wake instantly, instead of being
-    // re-uploaded over USB every time (see wakePanel).
-    await display.configure({ power: 0, brightness: 0 });
+    // The same packet NexLinq sends for its OFF switch: screen-off bit set,
+    // brightness left alone.
+    await display.configure({ screenOn: false });
   } catch (err) {
     noteError('Could not switch the panel off: ' + err.message, 'panel');
   }
@@ -1225,8 +1225,7 @@ async function wakePanel(reason, { reopen = false } = {}) {
       // brightness, painting and content.
       await reopenDevice(reason);
     } else if (display) {
-      // Restore brightness explicitly: sleepPanel drove it to zero.
-      await display.configure({ power: 1, brightness: settings.values.brightness });
+      await display.configure({ screenOn: true, brightness: settings.values.brightness });
       // The panel was powered down, so whatever it was composing is gone and
       // the content has to be re-established rather than resumed.
       display.invalidateLayout();
@@ -1794,7 +1793,7 @@ function shutdown() {
 /**
  * Quitting while the panel is asleep must not leave it dark.
  *
- * Rest mode drives brightness to zero as well as the power bit, so a panel put
+ * Rest mode sets the panel's screen-off bit, so a panel put
  * to sleep and then abandoned stays black until something turns it back up.
  * The app would do that at next login, but "my screen went black and stayed
  * black" is not a thing to leave sitting until then.

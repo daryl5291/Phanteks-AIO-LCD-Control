@@ -33,7 +33,7 @@ function solid(width, height, [r, g, b]) {
 (async () => {
   const d = new LcdDisplay();
   d.open();
-  await d.configure({ brightness: 100, power: 1 });
+  await d.configure({ brightness: 100, screenOn: true });
 
   const { WIDTH, HEIGHT } = require('../src/display');
   say(`panel ${WIDTH}x${HEIGHT} - showing a dark blue background`);

@@ -20,7 +20,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   d.open();
   console.log('opened\n');
 
-  for (const [label, level] of [['DIM', 10], ['BRIGHT', 255], ['DIM', 10], ['NORMAL', 100]]) {
+  for (const [label, level] of [['DIM', 10], ['BRIGHT', 100], ['DIM', 10], ['NORMAL', 100]]) {
     await d.configure({ brightness: level, flipped: false });
     console.log(`  ${label.padEnd(7)} brightness ${level} sent`);
     await wait(3000);
